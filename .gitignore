@@ -1,0 +1,38 @@
+# === Dependencias ===
+node_modules/
+
+# === Builds / salidas de compilación ===
+dist/
+dist-ssr/
+build/
+/coverage
+
+# === Prisma (cliente generado) ===
+generated/
+**/generated/prisma/
+
+# === Variables de entorno (NUNCA subir; la plantilla .env.example sí se versiona) ===
+.env
+.env.*
+!.env.example
+
+# === Tooling local de agentes / editores ===
+.claude/
+.agents/
+.windsurf/
+skills-lock.json
+
+# === Logs ===
+logs/
+*.log
+npm-debug.log*
+yarn-debug.log*
+pnpm-debug.log*
+
+# === OS / editores ===
+.DS_Store
+.idea/
+.vscode/*
+!.vscode/extensions.json
+*.suo
+*.sw?

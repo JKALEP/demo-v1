@@ -1,0 +1,72 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum TipoMantenimientoEnum {
+  PREVENTIVO
+  CORRECTIVO
+}
+
+enum ModalidadEnum {
+  CONTRATO
+  POST_VENTA
+}
+
+model Supervisor {
+  id              Int           @id @default(autoincrement())
+  nombreCompleto  String        @unique @map("nombre_completo") @db.VarChar(120)
+  activo          Boolean       @default(true)
+  creadoEn        DateTime      @default(now()) @map("creado_en")
+  asignaciones    Asignacion[]
+
+  @@map("supervisores")
+}
+
+model Sede {
+  id              Int           @id @default(autoincrement())
+  nombre          String        @unique @db.VarChar(120)
+  activo          Boolean       @default(true)
+  creadoEn        DateTime      @default(now()) @map("creado_en")
+  asignaciones    Asignacion[]
+
+  @@map("sedes")
+}
+
+model ParametrosSistema {
+  id                          Int      @id @default(1)
+  precioDiaSupervisor         Decimal  @default(150.00) @map("precio_dia_supervisor") @db.Decimal(10, 2)
+  diasElaboracionInforme      Int      @default(3) @map("dias_elaboracion_informe")
+  diasEsperaConformidad       Int      @default(10) @map("dias_espera_conformidad")
+  diasContabilidadFacturar    Int      @default(2) @map("dias_contabilidad_facturar")
+  actualizadoEn               DateTime @updatedAt @map("actualizado_en")
+
+  @@map("parametros_sistema")
+}
+
+model Asignacion {
+  id                Int                     @id @default(autoincrement())
+  sedeId            Int                     @map("sede_id")
+  sede              Sede                    @relation(fields: [sedeId], references: [id])
+  supervisorId      Int                     @map("supervisor_id")
+  supervisor        Supervisor              @relation(fields: [supervisorId], references: [id])
+  tipoMantenimiento TipoMantenimientoEnum   @map("tipo_mantenimiento")
+  modalidad         ModalidadEnum
+  fechaInicio       DateTime                @map("fecha_inicio") @db.Date
+  fechaFin          DateTime                @map("fecha_fin") @db.Date
+  estado            String                  @default("PROGRAMADO") @db.VarChar(20)
+  forzado           Boolean                 @default(false)
+  creadoEn          DateTime                @default(now()) @map("creado_en")
+  actualizadoEn     DateTime                @updatedAt @map("actualizado_en")
+
+  @@map("asignaciones")
+  @@index([supervisorId, fechaInicio, fechaFin])
+  @@index([sedeId])
+}
